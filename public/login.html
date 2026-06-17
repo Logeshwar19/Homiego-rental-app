@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>HomieGo | Login / Signup</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-image: url('login.jpg');
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .login-container {
+      background: rgba(255, 255, 255, 0.5);
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 0 15px rgba(0,0,0,0.2);
+      width: 320px;
+      text-align: center;
+    }
+    .login-container img {
+      width: 100px;
+      margin-bottom: 15px;
+    }
+    input[type="text"], input[type="password"], input[type="number"] {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.5);
+    }
+    button {
+      width: 95%;
+      padding: 10px;
+      background-color: #616467;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover { background-color: #4b4e50; }
+    .link-btn {
+      display: block;
+      margin: 10px 0;
+      color: #373b3f;
+      text-decoration: none;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="login-container">
+
+  <img src="logo.png" alt="HomieGo Logo">
+
+  <!-- LOGIN -->
+  <div id="loginStep">
+    <h2>Welcome Back</h2>
+    <input type="text" id="loginEmail" placeholder="Email" required>
+    <input type="password" id="loginPassword" placeholder="Password" required><br>
+
+    <button onclick="loginUser()">Login</button>
+
+    <a class="link-btn" onclick="showSignup()">Create an account</a>
+  </div>
+
+  <!-- SIGNUP -->
+  <div id="signupStep" style="display:none;">
+    <h2>Create Account</h2>
+
+    <input type="text" id="signupName" placeholder="Full Name" required>
+    <input type="text" id="signupEmail" placeholder="Email" required>
+    <input type="number" id="signupMobile" placeholder="Mobile Number" required>
+    <input type="password" id="signupPassword" placeholder="Set Password" required>
+
+    <button onclick="completeSignup()">Create Account</button>
+
+    <a class="link-btn" onclick="showLogin()">Back to Login</a>
+  </div>
+
+</div>
+
+<script>
+/* ===== Switch between Login/Signup ===== */
+function showSignup() {
+  document.getElementById("loginStep").style.display = "none";
+  document.getElementById("signupStep").style.display = "block";
+}
+function showLogin() {
+  document.getElementById("signupStep").style.display = "none";
+  document.getElementById("loginStep").style.display = "block";
+}
+
+/* ===== SIGNUP WITHOUT OTP ===== */
+async function completeSignup() {
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const mobile = document.getElementById("signupMobile").value.trim();
+  const password = document.getElementById("signupPassword").value.trim();
+
+  if (!name || !email || !mobile || !password) {
+    alert("Please fill all fields.");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/api/users/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name,
+        email,
+        mobile,
+        password,
+        picture: "https://via.placeholder.com/70"
+      })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      localStorage.setItem("user", JSON.stringify(data.user));
+      alert("Account created successfully!");
+      window.location.href = "home.html";
+    } else {
+      alert(data.error);
+    }
+
+  } catch (err) {
+    alert("Server error");
+  }
+}
+
+/* ===== LOGIN ===== */
+async function loginUser() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value.trim();
+
+  if (!email || !password) {
+    alert("Enter email and password.");
+    return;
+  }
+
+  try {
+    const res = await fetch("http://localhost:5000/api/users/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      localStorage.setItem("user", JSON.stringify(data.user));
+      alert("Login successful!");
+      window.location.href = "home.html";
+    } else {
+      alert(data.error);
+    }
+
+  } catch (err) {
+    alert("Server error");
+  }
+}
+</script>
+
+</body>
+</html>

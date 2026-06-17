@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HomieGo - Rentor</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+
+<style>
+* {
+  margin: 0; padding: 0; box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+body { background: #f4f6fb; color: #333; min-height: 100vh; }
+
+/* NAVBAR */
+nav {
+  background-color: #2c3e50; color: white;
+  display: flex; justify-content: space-between;
+  align-items: center; padding: 15px 50px;
+  position: relative;
+}
+nav h1 { font-size: 1.6rem; font-weight: 600; }
+nav ul { display: flex; list-style: none; gap: 25px; }
+nav ul li a {
+  color: white; text-decoration: none;
+  font-weight: 500; transition: 0.3s;
+}
+nav ul li a:hover { color: #ffb84d; }
+
+.back-arrow {
+  position: absolute; left: 10px; top: 50%;
+  transform: translateY(-50%); background: transparent;
+  border: none; color: white; font-size: 1.8rem;
+  cursor: pointer; font-weight: bold; transition: 0.3s;
+}
+.back-arrow:hover { color: #ffb84d; }
+
+/* MAIN CONTAINER */
+.container {
+  max-width: 900px; margin: 40px auto;
+  background: white; border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  padding: 40px 50px;
+}
+.container h2 {
+  color: #2c3e50; margin-bottom: 25px;
+  text-align: center; font-weight: 600;
+}
+
+form { display: flex; flex-direction: column; gap: 20px; }
+
+label {
+  font-weight: 500; margin-bottom: 5px;
+  color: #2c3e50; display: block;
+}
+input, select, textarea {
+  width: 100%; padding: 12px;
+  border-radius: 8px; border: 1px solid #ccc;
+  font-size: 1rem; outline: none;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: #2c3e50;
+}
+
+input[type="file"] {
+  border: 2px dashed #2c3e50;
+  padding: 20px; border-radius: 10px;
+  background: #f8faff; cursor: pointer;
+}
+
+.preview { display: flex; flex-wrap: wrap; gap: 15px; margin-top: 10px; }
+.preview img {
+  width: 120px; height: 120px; object-fit: cover;
+  border-radius: 10px; border: 1px solid #ccc;
+}
+
+#map {
+  height: 300px; border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background: #2c3e50; color: white;
+  border: none; padding: 15px;
+  border-radius: 8px; font-size: 1rem;
+  font-weight: 600; cursor: pointer;
+}
+button:hover { background: #1a252f; }
+
+/* SUCCESS POPUP */
+#success-popup {
+  display: none; position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%; background: rgba(0,0,0,0.4);
+  justify-content: center; align-items: center; z-index: 999;
+}
+.success-box {
+  background: white; padding: 40px;
+  border-radius: 15px; text-align: center;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+}
+.tick { font-size: 60px; color: #28a745; }
+</style>
+</head>
+
+<body>
+
+<nav>
+  <button class="back-arrow" onclick="window.history.back()">&#8249;</button>
+  <h1>HomieGo - Rentor</h1>
+  <ul>
+    <li><a href="home.html">Home</a></li>
+    <li><a href="renting.html">Renting</a></li>
+    <li><a href="yourproperty.html">Your Property</a></li>
+  </ul>
+</nav>
+
+<div class="container">
+  <h2>Upload Your Property 🏡</h2>
+
+  <form id="rentForm">
+    <div>
+      <label>Upload Photos (Min 4):</label>
+      <input type="file" id="images" accept="image/*" multiple required />
+      <div class="preview" id="preview"></div>
+    </div>
+
+    <div>
+      <label>Select BHK:</label>
+      <select id="bhk" required>
+        <option value="" disabled selected>Select BHK</option>
+        <option>1 BHK</option>
+        <option>2 BHK</option>
+        <option>3 BHK</option>
+        <option>4 BHK</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Preferred Category:</label>
+      <select id="category" required>
+        <option value="" disabled selected>Select Category</option>
+        <option>Bachelor</option>
+        <option>Family</option>
+        <option>Shared</option>
+        <option>Anyone</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Price (₹/month):</label>
+      <input type="number" id="price" placeholder="Enter price" required />
+    </div>
+
+    <div>
+      <label>Address:</label>
+      <input type="text" id="address" placeholder="Enter address" required />
+    </div>
+
+    <div>
+      <label>Location / City:</label>
+      <input type="text" id="location" placeholder="Enter location" required />
+    </div>
+
+    <div>
+      <label>Select on Map:</label>
+      <div id="map"></div>
+    </div>
+
+    <div>
+      <label>Owner Name:</label>
+      <input type="text" id="ownerName" required />
+    </div>
+
+    <div>
+      <label>Phone Number:</label>
+      <input type="tel" id="phone" pattern="[0-9]{10}" required />
+    </div>
+
+    <div>
+      <label>Description / Rules:</label>
+      <textarea id="description" rows="4" required></textarea>
+    </div>
+
+    <button type="submit">Upload Property</button>
+  </form>
+</div>
+
+<div id="success-popup">
+  <div class="success-box">
+    <div class="tick">✔</div>
+    <p>Property uploaded successfully!</p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script>
+const BACKEND = "http://localhost:5000";
+
+/* Load logged-in user */
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) {
+  alert("Please login first!");
+  window.location.href = "login.html";
+}
+
+/* Preview Images */
+const imagesInput = document.getElementById("images");
+const preview = document.getElementById("preview");
+
+imagesInput.addEventListener("change", () => {
+  preview.innerHTML = "";
+  const files = Array.from(imagesInput.files);
+
+  if (files.length < 4) {
+    alert("Please upload at least 4 images.");
+    imagesInput.value = "";
+    return;
+  }
+
+  files.forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.createElement("img");
+      img.src = e.target.result;
+      preview.appendChild(img);
+    };
+    reader.readAsDataURL(file);
+  });
+});
+
+/* Map Setup */
+const map = L.map("map").setView([13.0827, 80.2707], 10);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+
+let marker;
+let coords = { lat: 13.0827, lng: 80.2707 };
+
+async function reverseGeo(lat, lon) {
+  const res = await fetch(
+    `https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`
+  );
+  return await res.json();
+}
+
+/* Click map → update address */
+map.on("click", async (e) => {
+  const { lat, lng } = e.latlng;
+  coords = { lat, lng };
+
+  if (marker) map.removeLayer(marker);
+  marker = L.marker([lat, lng]).addTo(map);
+
+  const data = await reverseGeo(lat, lng);
+
+  document.getElementById("address").value = data.display_name || "";
+  document.getElementById("location").value =
+    data.address.city ||
+    data.address.town ||
+    data.address.village ||
+    data.address.state ||
+    "";
+});
+
+/* Address typing → forward geo */
+document.getElementById("address").addEventListener("change", async (e) => {
+  const q = e.target.value.trim();
+  if (q.length < 3) return;
+
+  const res = await fetch(
+    `https://nominatim.openstreetmap.org/search?format=json&q=${q}`
+  );
+  const data = await res.json();
+
+  if (!data.length) return;
+
+  const lat = parseFloat(data[0].lat);
+  const lon = parseFloat(data[0].lon);
+  coords = { lat, lng: lon };
+
+  if (marker) map.removeLayer(marker);
+  marker = L.marker([lat, lon]).addTo(map);
+  map.setView([lat, lon], 16);
+});
+
+/* Submit Form */
+document.getElementById("rentForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const files = Array.from(imagesInput.files);
+  if (files.length < 4) {
+    alert("Upload 4+ images.");
+    return;
+  }
+
+  const toBase64 = (file) =>
+    new Promise((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.readAsDataURL(file);
+    });
+
+  const images = await Promise.all(files.map(toBase64));
+
+  const payload = {
+    ownerId: user._id || user.id,
+    images,
+    bhk: document.getElementById("bhk").value,
+    category: document.getElementById("category").value,
+    price: Number(document.getElementById("price").value),
+    address: document.getElementById("address").value,
+    location: document.getElementById("location").value,
+    ownerName: document.getElementById("ownerName").value,
+    phone: document.getElementById("phone").value,
+    description: document.getElementById("description").value,
+    geo: coords,
+  };
+
+  const res = await fetch(`${BACKEND}/api/properties`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+
+  if (res.ok) {
+    document.getElementById("success-popup").style.display = "flex";
+    setTimeout(() => { window.location.href = "home.html"; }, 1500);
+  } else {
+    alert("Failed to upload property.");
+  }
+});
+</script>
+
+</body>
+</html>

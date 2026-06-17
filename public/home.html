@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home Rent | HomieGo</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body, html {
+      min-height: 100vh;
+      width: 100vw;
+      font-family: Arial, sans-serif;
+      line-height: 1.6;
+      color: #fff;
+      background: url('https://images.unsplash.com/photo-1568605114967-8130f3a36994') no-repeat center center fixed;
+      background-size: cover;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      left: 0; top: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.52);
+      pointer-events: none;
+      z-index: 1;
+    }
+    .page-content {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      background: transparent;
+      color: #fff;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 5;
+      position: relative;
+    }
+    nav a {
+      color: #fff;
+      text-decoration: none;
+      margin: 0 10px;
+      transition: color 0.3s;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    nav a:hover { color: #f1c40f; }
+
+    .account-modal {
+      position: absolute;
+      top: 60px;
+      right: 20px;
+      width: 260px;
+      background: rgba(255,255,255,0.95);
+      color: #333;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+      display: none;
+      z-index: 10;
+      padding: 17px 15px 19px 15px;
+      text-align: center;
+    }
+    .account-modal img {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      margin-bottom: 10px;
+      object-fit: cover;
+      border: 2px solid #f1c40f;
+    }
+    .account-modal h3 { margin-bottom: 5px; font-size: 1.1rem; }
+    .account-modal p { font-size: 0.9rem; margin: 4px 0; color: #444; }
+    .logout { background: #c0392b; color: #fff; padding: 10px; border: none; border-radius: 6px; cursor: pointer; margin-top: 10px; }
+    .logout:hover { background: #922b21; }
+
+    .hero-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      justify-content: center;
+      flex: 1 1 auto;
+      padding: 120px 10px 70px 10px;
+    }
+    .hero-content h2 {
+      font-size: 2.7rem;
+      font-weight: bold;
+      margin-bottom: 18px;
+      text-shadow: 0 5px 28px #000;
+    }
+    .hero-content p {
+      font-size: 1.35rem;
+      margin-bottom: 26px;
+      text-shadow: 0 2px 12px #000;
+    }
+    .btn {
+      display: inline-block;
+      padding: 14px 38px;
+      background: #f1c40f;
+      color: #2c3e50;
+      font-weight: bold;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 1.18rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+      transition: background 0.3s;
+    }
+    .btn:hover { background: #d4ac0d; }
+
+    footer {
+      background: transparent;
+      color: #eee;
+      text-align: center;
+      padding: 1.5rem 1rem 1rem 1rem;
+      z-index: 5;
+      text-shadow: 0 2px 10px #000;
+    }
+
+    #properties {
+      padding: 40px 10px;
+      text-align: center;
+    }
+    #properties h2 {
+      font-size: 2rem;
+      margin-bottom: 20px;
+      text-shadow: 0 2px 10px #000;
+    }
+    #propertyList {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+    }
+    .property-card {
+      background: rgba(255,255,255,0.9);
+      color: #333;
+      border-radius: 8px;
+      width: 260px;
+      padding: 15px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transition: transform 0.3s;
+    }
+    .property-card:hover { transform: translateY(-5px); }
+    .property-card img {
+      width: 100%;
+      height: 160px;
+      border-radius: 8px;
+      object-fit: cover;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+<div class="page-content">
+  <header>
+    <h1>HomieGo</h1>
+    <nav>
+      
+      <a href="renting.html">Renting</a>
+      <a href="rentor.html">Rentor</a>
+      <a href="yourproperty.html">Your Property</a>
+      <a id="accountBtn">Account</a>
+    </nav>
+  </header>
+
+  <div id="accountModal" class="account-modal">
+    <img id="profilePic" src="https://via.placeholder.com/70" alt="Profile Picture">
+    <h3 id="userName">Guest</h3>
+    <p id="userEmail"></p>
+    <p id="userMobile"></p>
+    <button id="logoutBtn" class="logout">Logout</button>
+  </div>
+
+  <div class="hero-content">
+    <h2>Find Your Dream Rental Home</h2>
+    
+    <a href="renting.html" class="btn">Houses for Rent</a>
+  </div>
+
+  <section id="properties">
+    <h2>Available Properties</h2>
+    <div id="propertyList"></div>
+  </section>
+
+  <footer>
+    <p>© 2025 HomeRent. All Rights Reserved.</p>
+  </footer>
+</div>
+
+<script>
+const accountBtn = document.getElementById("accountBtn");
+const accountModal = document.getElementById("accountModal");
+const logoutBtn = document.getElementById("logoutBtn");
+let user = JSON.parse(localStorage.getItem("user")) || null;
+
+function updateUI() {
+  const name = document.getElementById("userName");
+  const email = document.getElementById("userEmail");
+  const mobile = document.getElementById("userMobile");
+  const pic = document.getElementById("profilePic");
+
+  if (user) {
+    name.textContent = user.name;
+    email.textContent = "📧 " + user.email;
+    mobile.textContent = "📞 " + user.mobile;
+    pic.src = user.picture || "https://via.placeholder.com/70";
+  } else {
+    name.textContent = "Guest";
+    email.textContent = "";
+    mobile.textContent = "";
+  }
+}
+
+accountBtn.addEventListener("click", () => {
+  if (!user) {
+    window.location.href = "login.html";
+  } else {
+    accountModal.style.display = accountModal.style.display === "block" ? "none" : "block";
+  }
+});
+
+logoutBtn.addEventListener("click", () => {
+  localStorage.removeItem("user");
+  alert("Logged out successfully!");
+  window.location.reload();
+});
+
+updateUI();
+
+// Fetch properties
+fetch("http://localhost:5000/api/properties")
+  .then(res => res.json())
+  .then(properties => {
+    const list = document.getElementById("propertyList");
+    if (properties.length === 0) {
+      list.innerHTML = "<p>No properties found</p>";
+      return;
+    }
+    list.innerHTML = properties.map(p => `
+      <div class="property-card">
+        <img src="${p.images?.[0] || 'https://via.placeholder.com/260x160'}" alt="Property Image">
+        <h3>${p.bhk}</h3>
+        <p>${p.location}</p>
+        <p><b>₹${p.price}</b> / month</p>
+      </div>
+    `).join("");
+  })
+  .catch(err => console.error("Error fetching properties:", err));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Details | HomieGo</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f6fa;
+  }
+  nav {
+    background: #2c3e50;
+    color: white;
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  nav a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+  }
+
+  .container {
+    max-width: 1000px;
+    margin: 30px auto;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+  }
+
+  .images {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+  }
+  .images img {
+    width: 250px;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+
+  h2 { margin-top: 20px; }
+  p { margin: 5px 0; }
+
+  .bookBtn {
+    margin-top: 20px;
+    padding: 15px;
+    width: 100%;
+    border: none;
+    font-size: 1rem;
+    background: #2c3e50;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .bookBtn:hover { background: #1a252f; }
+
+  /* Success popup */
+  #popup {
+    display: none;
+    position: fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background: rgba(0,0,0,0.4);
+    justify-content:center;
+    align-items:center;
+    z-index:999;
+  }
+  .box {
+    background:white;
+    padding:40px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 5px 20px rgba(0,0,0,0.3);
+  }
+  .tick {
+    font-size:60px;
+    color:#28a745;
+  }
+</style>
+</head>
+
+<body>
+
+<nav>
+  <h2>HomieGo</h2>
+  <div>
+    <a href="home.html">Home</a>
+    <a href="renting.html">Renting</a>
+    <a href="rentor.html">Rentor</a>
+    <a href="yourproperty.html">Your Property</a>
+  </div>
+</nav>
+
+<div class="container">
+  <div id="content">Loading…</div>
+</div>
+
+<div id="popup">
+  <div class="box">
+    <div class="tick">✔</div>
+    <p>Booked Successfully!</p>
+  </div>
+</div>
+
+<script>
+const BACKEND = "http://localhost:5000";
+const params = new URLSearchParams(window.location.search);
+const id = params.get("id");
+
+let property = null;
+
+/* Load details */
+async function loadDetails() {
+  const res = await fetch(`${BACKEND}/api/properties`);
+  const list = await res.json();
+  property = list.find(p => p._id === id);
+
+  if (!property) {
+    document.getElementById("content").innerHTML = "Property not found!";
+    return;
+  }
+
+  document.getElementById("content").innerHTML = `
+    <div class="images">
+      ${property.images.map(img => `<img src="${img}">`).join("")}
+    </div>
+
+    <h2>${property.bhk}</h2>
+    <p><b>₹${property.price}/month</b></p>
+    <p><b>Category:</b> ${property.category}</p>
+    <p><b>City:</b> ${property.location}</p>
+    <p><b>Address:</b> ${property.address}</p>
+    <p><b>Description:</b> ${property.description}</p>
+    <p><b>Owner:</b> ${property.ownerName}</p>
+    <p><b>Phone:</b> ${property.phone}</p>
+
+    <h3 id="distance"></h3>
+
+    <button class="bookBtn" onclick="bookNow()">Book Now</button>
+  `;
+
+  getDistance();
+}
+
+/* Booking popup */
+function bookNow() {
+  document.getElementById("popup").style.display = "flex";
+  setTimeout(() => {
+    document.getElementById("popup").style.display = "none";
+  }, 1500);
+}
+
+/* Get distance */
+function getDistance() {
+  if (!navigator.geolocation) {
+    document.getElementById("distance").innerHTML = "Distance: Unable to access location";
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat1 = pos.coords.latitude;
+    const lon1 = pos.coords.longitude;
+
+    const lat2 = property.geo.lat;
+    const lon2 = property.geo.lng;
+
+    const dist = haversine(lat1, lon1, lat2, lon2);
+    document.getElementById("distance").innerHTML =
+      `📍 Distance from your location: <b>${dist.toFixed(2)} km</b>`;
+  });
+}
+
+/* Haversine formula */
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2-lat1) * Math.PI/180;
+  const dLon = (lon2-lon1) * Math.PI/180;
+
+  const a =
+    Math.sin(dLat/2) * Math.sin(dLat/2) +
+    Math.cos(lat1 * Math.PI/180) *
+    Math.cos(lat2 * Math.PI/180) *
+    Math.sin(dLon/2) * Math.sin(dLon/2);
+
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+loadDetails();
+</script>
+
+</body>
+</html>
